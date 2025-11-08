@@ -1,125 +1,11 @@
+#include "mat4.h"
+#include "vec3.h"
+#include "vec3_vec4.h"
+#include "vec4.h"
+#include "vec4_mat4.h"
+#include <array>
 #include <cmath>
-#include <format>
 #include <print>
-
-struct Vec3 {
-  float x;
-  float y;
-  float z;
-};
-
-struct Vec4 {
-  float x;
-  float y;
-  float z;
-  float w;
-};
-
-struct Mat4 {
-  float m[4][4];
-};
-
-template <> struct std::formatter<Vec3> {
-  constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
-
-  auto format(const Vec3 &v, std::format_context &ctx) const {
-    return std::format_to(ctx.out(), "Vec3({}, {}, {})", v.x, v.y, v.z);
-  }
-};
-
-template <> struct std::formatter<Vec4> {
-  constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
-
-  auto format(const Vec4 &v, std::format_context &ctx) const {
-    return std::format_to(ctx.out(), "Vec4({}, {}, {}, {})", v.x, v.y, v.z,
-                          v.w);
-  }
-};
-
-template <> struct std::formatter<Mat4> {
-  constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
-
-  auto format(const Mat4 &m, std::format_context &ctx) const {
-    auto out = ctx.out();
-    out = std::format_to(out, "Mat4(\n");
-    for (int i = 0; i < 4; i++) {
-      out = std::format_to(out, "\t{}", m.m[i]);
-      if (i < 3)
-        out = std::format_to(out, "\n");
-    }
-    out = std::format_to(out, "\n)");
-    return out;
-  }
-};
-
-Vec4 mul(const Mat4 &A, const Vec4 &v) {
-  Vec4 r{};
-  r.x = A.m[0][0] * v.x + A.m[0][1] * v.y + A.m[0][2] * v.z + A.m[0][3] * v.w;
-  r.y = A.m[1][0] * v.x + A.m[1][1] * v.y + A.m[1][2] * v.z + A.m[1][3] * v.w;
-  r.z = A.m[2][0] * v.x + A.m[2][1] * v.y + A.m[2][2] * v.z + A.m[2][3] * v.w;
-  r.w = A.m[3][0] * v.x + A.m[3][1] * v.y + A.m[3][2] * v.z + A.m[3][3] * v.w;
-
-  return r;
-}
-
-Mat4 mul(const Mat4 &A, const Mat4 &B) {
-  Mat4 R{};
-  for (int col = 0; col < 4; col++) {
-    for (int row = 0; row < 4; row++) {
-      R.m[row][col] = A.m[row][0] * B.m[0][col] + A.m[row][1] * B.m[1][col] +
-                      A.m[row][2] * B.m[2][col] + A.m[row][3] * B.m[3][col];
-    }
-  }
-
-  return R;
-}
-
-Mat4 identity() {
-  Mat4 I{};
-  I.m[0][0] = I.m[1][1] = I.m[2][2] = I.m[3][3] = 1;
-  return I;
-}
-
-Mat4 translate(float px, float py, float pz) {
-  Mat4 M = identity();
-  M.m[0][3] = px;
-  M.m[1][3] = py;
-  M.m[2][3] = pz;
-  return M;
-}
-
-Mat4 scale(float s) {
-  Mat4 M = identity();
-  M.m[0][0] = M.m[1][1] = M.m[2][2] = s;
-  return M;
-}
-
-Mat4 rotateY(float rad) {
-  Mat4 M = identity();
-  float c = cos(rad);
-  float s = sin(rad);
-
-  M.m[0][0] = c;
-  M.m[0][2] = s;
-  M.m[2][0] = -s;
-  M.m[2][2] = c;
-  return M;
-}
-
-Mat4 translateInv(float px, float py, float pz) {
-  return translate(-px, -py, -pz);
-}
-
-Mat4 transpose(const Mat4 &M) {
-  Mat4 R{};
-  for (int col = 0; col < 4; col++) {
-    for (int row = 0; row < 4; row++) {
-      R.m[row][col] = M.m[col][row];
-    }
-  }
-
-  return R;
-}
 
 Mat4 makeViewMatrix(const Vec3 &cameraPosition, const Mat4 &cameraRotation) {
   Mat4 invRot = transpose(cameraRotation);
@@ -144,11 +30,45 @@ Mat4 perspective(float fovY, float aspect, float zNear, float zFar) {
 }
 
 static Mat4 WorldToRAS = {{
-	{1, 0, 0, 0},
-	{0, 0, -1, 0},
-	{0, 1, 0, 0},
-	{0, 0, 0, 1},
+    {1, 0, 0, 0},
+    {0, 0, -1, 0},
+    {0, 1, 0, 0},
+    {0, 0, 0, 1},
 }};
+
+Mat4 buildRotationFromAxes(const Vec3 &right, const Vec3 &up,
+                           const Vec3 &forward) {
+  Mat4 M = identity();
+  M.m[0][0] = right.x;
+  M.m[0][1] = up.x;
+  M.m[0][2] = forward.x;
+
+  M.m[1][0] = right.y;
+  M.m[1][1] = up.y;
+  M.m[1][2] = forward.y;
+
+  M.m[2][0] = right.z;
+  M.m[2][1] = up.z;
+  M.m[2][2] = forward.z;
+
+  return M;
+}
+
+Mat4 computeStylusTransform(const std::array<Vec3, 3> &markers) {
+  auto center = centerOfMass(markers);
+  auto forward = markers[1] - markers[0];
+  auto up = markers[2] - markers[0];
+  up = up - dot(up, forward) * forward;
+  auto right = cross(forward, up);
+
+  forward = normalize(forward);
+  up = normalize(up);
+  right = normalize(right);
+
+  auto rotation = buildRotationFromAxes(right, up, forward);
+  auto translation = translate(center.x, center.y, center.z);
+  return mul(translation, rotation);
+}
 
 int main() {
   // World to Screen
@@ -156,10 +76,6 @@ int main() {
   object.x -= 0.3;
   Mat4 model = identity();
   Vec4 objectWorld = mul(model, object);
-
-	std::println("Object {} and {}", object, objectWorld);
-	Vec4 objectRAS = mul(WorldToRAS, objectWorld);
-	std::println("Object RAS: {}", objectRAS);
 
   Vec3 camPos = {0.0, 0.0, 0};
   Mat4 camRot = identity();
@@ -183,4 +99,38 @@ int main() {
   float screenY = (ndcY * 0.5f + 0.5f) * height;
 
   std::println("Screen coordinate: ({}, {})", screenX, screenY);
+
+  // Stylus
+  std::array<Vec3, 3> markers = {
+      Vec3{0.0f, 0.0f, 0.0f},
+      Vec3{1.0f, 0.0f, 0.0f},
+      Vec3{0.0f, 1.0f, 0.0f},
+  };
+
+  Mat4 stylusTransform = computeStylusTransform(markers);
+  std::println("Stylus transform: {}", stylusTransform);
+
+  Vec4 markerLocal = {0.0f, 0.0f, 0.0f, 1.0f};
+  Mat4 marker1World = identity();
+  marker1World = mul(marker1World, rotateY(45));
+  marker1World = mul(marker1World, translate(-2.0, 0.0, 0.0));
+
+  Mat4 marker2World = identity();
+  marker2World = mul(marker2World, translate(0.0, 1.0, 0.0));
+
+  Mat4 marker3World = identity();
+  marker3World = mul(marker3World, rotateY(270));
+  marker3World = mul(marker3World, translate(2.0, 0.0, 0.0));
+
+  std::array<Vec3, 3> markersw = {
+      asVec3(mul(marker1World, markerLocal)),
+			asVec3(mul(marker2World, markerLocal)),
+			asVec3(mul(marker3World, markerLocal)),
+  };
+
+	std::println("markersw:\n{}\n{}\n{}", markersw[0], markers[1], markers[2]);
+
+	Mat4 stylusTransformw = computeStylusTransform(markersw);
+	std::println("Stylus transformw: {}", stylusTransformw);
+	
 }
