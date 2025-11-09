@@ -1,4 +1,4 @@
-#include "mat4.h"
+#include <coordspace/mat4.h>
 #include <cmath>
 
 Mat4 identity() {

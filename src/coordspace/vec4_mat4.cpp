@@ -1,4 +1,4 @@
-#include "vec4_mat4.h"
+#include <coordspace/vec4_mat4.h>
 
 Vec4 mul(const Mat4 &A, const Vec4 &v) {
   Vec4 r{};

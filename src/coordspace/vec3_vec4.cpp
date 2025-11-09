@@ -1,4 +1,4 @@
-#include "vec3_vec4.h"
+#include <coordspace/vec3_vec4.h>
 
 Vec4 asVec4(const Vec3 &v, float w) {
   return Vec4{

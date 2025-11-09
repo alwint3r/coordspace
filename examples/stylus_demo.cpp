@@ -1,8 +1,9 @@
-#include "mat4.h"
-#include "vec3.h"
-#include "vec3_vec4.h"
-#include "vec4.h"
-#include "vec4_mat4.h"
+#include <coordspace/deg_util.h>
+#include <coordspace/mat4.h>
+#include <coordspace/vec3.h>
+#include <coordspace/vec3_vec4.h>
+#include <coordspace/vec4.h>
+#include <coordspace/vec4_mat4.h>
 #include <array>
 #include <cmath>
 #include <print>
@@ -13,8 +14,6 @@ Mat4 makeViewMatrix(const Vec3 &cameraPosition, const Mat4 &cameraRotation) {
       translateInv(cameraPosition.x, cameraPosition.y, cameraPosition.z);
   return mul(invRot, invTrans);
 }
-
-float degToRad(float d) { return d * 3.1415926f / 180.f; }
 
 Mat4 perspective(float fovY, float aspect, float zNear, float zFar) {
   float f = 1.0f / std::tan(fovY * 0.5f);
@@ -124,13 +123,12 @@ int main() {
 
   std::array<Vec3, 3> markersw = {
       asVec3(mul(marker1World, markerLocal)),
-			asVec3(mul(marker2World, markerLocal)),
-			asVec3(mul(marker3World, markerLocal)),
+      asVec3(mul(marker2World, markerLocal)),
+      asVec3(mul(marker3World, markerLocal)),
   };
 
-	std::println("markersw:\n{}\n{}\n{}", markersw[0], markers[1], markers[2]);
+  std::println("markersw:\n{}\n{}\n{}", markersw[0], markers[1], markers[2]);
 
-	Mat4 stylusTransformw = computeStylusTransform(markersw);
-	std::println("Stylus transformw: {}", stylusTransformw);
-	
+  Mat4 stylusTransformw = computeStylusTransform(markersw);
+  std::println("Stylus transformw: {}", stylusTransformw);
 }
