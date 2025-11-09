@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+set(COORDSPACE_INSTALL_CONFIGDIR ${CMAKE_INSTALL_LIBDIR}/cmake/CoordSpace)
 
 set(COORDSPACE_SOURCES
   src/coordspace/mat4.cpp
@@ -51,7 +54,26 @@ install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT CoordSpaceTargets
   FILE CoordSpaceTargets.cmake
   NAMESPACE CoordSpace::
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/CoordSpace
+  DESTINATION ${COORDSPACE_INSTALL_CONFIGDIR}
+)
+
+write_basic_package_version_file(
+  "${CMAKE_CURRENT_BINARY_DIR}/CoordSpaceConfigVersion.cmake"
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion
+)
+
+configure_package_config_file(
+  cmake/CoordSpaceConfig.cmake.in
+  "${CMAKE_CURRENT_BINARY_DIR}/CoordSpaceConfig.cmake"
+  INSTALL_DESTINATION ${COORDSPACE_INSTALL_CONFIGDIR}
+  PATH_VARS CMAKE_INSTALL_INCLUDEDIR
+)
+
+install(FILES
+  "${CMAKE_CURRENT_BINARY_DIR}/CoordSpaceConfig.cmake"
+  "${CMAKE_CURRENT_BINARY_DIR}/CoordSpaceConfigVersion.cmake"
+  DESTINATION ${COORDSPACE_INSTALL_CONFIGDIR}
 )
 
 option(COORDSPACE_BUILD_EXAMPLES "Build the CoordSpace examples" ON)

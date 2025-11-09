@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+
+set_and_check(CoordSpace_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
+set(CoordSpace_INCLUDE_DIRS "${CoordSpace_INCLUDE_DIR}")
+
+include("${CMAKE_CURRENT_LIST_DIR}/CoordSpaceTargets.cmake")
+
+check_required_components(CoordSpace)
