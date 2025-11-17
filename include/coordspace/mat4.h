@@ -1,6 +1,6 @@
 #pragma once
 
-#include <version>
+#include <coordspace/format_compat.h>
 
 struct Mat4 {
   float m[4][4];
@@ -16,9 +16,7 @@ Mat4 rotateZ(float rad);
 Mat4 translateInv(float px, float py, float pz);
 Mat4 transpose(const Mat4 &M);
 
-#ifdef __cpp_lib_format
-#include <format>
-
+#if COORDSPACE_HAS_FORMAT
 namespace std {
 template <> struct formatter<Mat4> {
   constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
@@ -26,10 +24,12 @@ template <> struct formatter<Mat4> {
   auto format(const Mat4 &m, format_context &ctx) const {
     auto out = ctx.out();
     out = format_to(out, "Mat4(\n");
-    for (int i = 0; i < 4; i++) {
-      out = format_to(out, "\t{}", m.m[i]);
-      if (i < 3)
+    for (int row = 0; row < 4; ++row) {
+      out = format_to(out, "\t[{}, {}, {}, {}]", m.m[row][0], m.m[row][1],
+                      m.m[row][2], m.m[row][3]);
+      if (row < 3) {
         out = format_to(out, "\n");
+      }
     }
     out = format_to(out, "\n)");
     return out;

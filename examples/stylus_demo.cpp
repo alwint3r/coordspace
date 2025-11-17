@@ -1,17 +1,18 @@
+#include <array>
+#include <cmath>
 #include <coordspace/deg_util.h>
 #include <coordspace/mat4.h>
 #include <coordspace/vec3.h>
 #include <coordspace/vec3_vec4.h>
 #include <coordspace/vec4.h>
 #include <coordspace/vec4_mat4.h>
-#include <array>
-#include <cmath>
-#include <print>
+#include <format>
+#include <iostream>
 
 Mat4 makeViewMatrix(const Vec3 &cameraPosition, const Mat4 &cameraRotation) {
   Mat4 invRot = transpose(cameraRotation);
   Mat4 invTrans =
-      translateInv(cameraPosition.x, cameraPosition.y, cameraPosition.z);
+      translateInv(cameraPosition.e0, cameraPosition.e1, cameraPosition.e2);
   return mul(invRot, invTrans);
 }
 
@@ -38,17 +39,17 @@ static Mat4 WorldToRAS = {{
 Mat4 buildRotationFromAxes(const Vec3 &right, const Vec3 &up,
                            const Vec3 &forward) {
   Mat4 M = identity();
-  M.m[0][0] = right.x;
-  M.m[0][1] = up.x;
-  M.m[0][2] = forward.x;
+  M.m[0][0] = right.e0;
+  M.m[0][1] = up.e0;
+  M.m[0][2] = forward.e0;
 
-  M.m[1][0] = right.y;
-  M.m[1][1] = up.y;
-  M.m[1][2] = forward.y;
+  M.m[1][0] = right.e1;
+  M.m[1][1] = up.e1;
+  M.m[1][2] = forward.e1;
 
-  M.m[2][0] = right.z;
-  M.m[2][1] = up.z;
-  M.m[2][2] = forward.z;
+  M.m[2][0] = right.e2;
+  M.m[2][1] = up.e2;
+  M.m[2][2] = forward.e2;
 
   return M;
 }
@@ -65,14 +66,14 @@ Mat4 computeStylusTransform(const std::array<Vec3, 3> &markers) {
   right = normalize(right);
 
   auto rotation = buildRotationFromAxes(right, up, forward);
-  auto translation = translate(center.x, center.y, center.z);
+  auto translation = translate(center.e0, center.e1, center.e2);
   return mul(translation, rotation);
 }
 
 int main() {
   // World to Screen
   Vec4 object = {0.5f, 0.5f, -2.0f, 1.0f};
-  object.x -= 0.3;
+  object.e0 -= 0.3;
   Mat4 model = identity();
   Vec4 objectWorld = mul(model, object);
 
@@ -85,11 +86,11 @@ int main() {
   Vec4 viewProjection = mul(view, objectWorld);
   Vec4 clipProjection = mul(projection, viewProjection);
 
-  float ndcX = clipProjection.x / clipProjection.w;
-  float ndcY = clipProjection.y / clipProjection.w;
-  float ndcZ = clipProjection.z / clipProjection.w;
+  float ndcX = clipProjection.e0 / clipProjection.e3;
+  float ndcY = clipProjection.e1 / clipProjection.e3;
+  float ndcZ = clipProjection.e2 / clipProjection.e3;
 
-  std::println("NDC({}, {}, {})", ndcX, ndcY, ndcZ);
+  std::cout << std::format("NDC({}, {}, {})", ndcX, ndcY, ndcZ) << '\n';
 
   int width = 1920;
   int height = 1080;
@@ -97,7 +98,8 @@ int main() {
   float screenX = (ndcX * 0.5f + 0.5f) * width;
   float screenY = (ndcY * 0.5f + 0.5f) * height;
 
-  std::println("Screen coordinate: ({}, {})", screenX, screenY);
+  std::cout << std::format("Screen coordinate: ({}, {})", screenX, screenY)
+            << '\n';
 
   // Stylus
   std::array<Vec3, 3> markers = {
@@ -107,7 +109,7 @@ int main() {
   };
 
   Mat4 stylusTransform = computeStylusTransform(markers);
-  std::println("Stylus transform: {}", stylusTransform);
+  std::cout << std::format("Stylus transform: {}", stylusTransform) << '\n';
 
   Vec4 markerLocal = {0.0f, 0.0f, 0.0f, 1.0f};
   Mat4 marker1World = identity();
@@ -127,8 +129,10 @@ int main() {
       asVec3(mul(marker3World, markerLocal)),
   };
 
-  std::println("markersw:\n{}\n{}\n{}", markersw[0], markers[1], markers[2]);
+  std::cout << std::format("markersw:\n{}\n{}\n{}", markersw[0], markersw[1],
+                           markersw[2])
+            << '\n';
 
   Mat4 stylusTransformw = computeStylusTransform(markersw);
-  std::println("Stylus transformw: {}", stylusTransformw);
+  std::cout << std::format("Stylus transformw: {}", stylusTransformw) << '\n';
 }

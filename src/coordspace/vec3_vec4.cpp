@@ -2,17 +2,17 @@
 
 Vec4 asVec4(const Vec3 &v, float w) {
   return Vec4{
-      .x = v.x,
-      .y = v.y,
-      .z = v.z,
-      .w = w,
+      .e0 = v.e0,
+      .e1 = v.e1,
+      .e2 = v.e2,
+      .e3 = w,
   };
 }
 
 Vec3 asVec3(const Vec4 &v) {
   return Vec3{
-      .x = v.x,
-      .y = v.y,
-      .z = v.z,
+      .e0 = v.e0,
+      .e1 = v.e1,
+      .e2 = v.e2,
   };
 }

@@ -1,23 +1,23 @@
 #pragma once
 
-#include <version>
+#include <coordspace/format_compat.h>
 
 struct Vec4 {
-  float x;
-  float y;
-  float z;
-  float w;
+  float e0;
+  float e1;
+  float e2;
+  float e3;
 };
 
-#ifdef __cpp_lib_print
-#include <format>
-
-template <> struct std::formatter<Vec4> {
+#if COORDSPACE_HAS_FORMAT
+namespace std {
+template <> struct formatter<Vec4> {
   constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
 
   auto format(const Vec4 &v, std::format_context &ctx) const {
-    return std::format_to(ctx.out(), "Vec4({}, {}, {}, {})", v.x, v.y, v.z,
-                          v.w);
+    return std::format_to(ctx.out(), "Vec4({}, {}, {}, {})", v.e0, v.e1, v.e2,
+                          v.e3);
   }
 };
+} // namespace std
 #endif

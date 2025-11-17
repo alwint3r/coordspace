@@ -1,41 +1,40 @@
-#include <coordspace/vec3.h>
 #include <cmath>
+#include <coordspace/vec3.h>
 
 Vec3 operator-(const Vec3 &a, const Vec3 &b) {
   return Vec3{
-      .x = a.x - b.x,
-      .y = a.y - b.y,
-      .z = a.z - b.z,
+      .e0 = a.e0 - b.e0,
+      .e1 = a.e1 - b.e1,
+      .e2 = a.e2 - b.e2,
   };
 }
 
 Vec3 operator-(const Vec3 &a, float s) {
   return Vec3{
-      .x = a.x - s,
-      .y = a.y - s,
-      .z = a.z - s,
+      .e0 = a.e0 - s,
+      .e1 = a.e1 - s,
+      .e2 = a.e2 - s,
   };
 }
 
 Vec3 operator*(float s, const Vec3 &a) {
   return Vec3{
-      .x = a.x * s,
-      .y = a.y * s,
-      .z = a.z * s,
+      .e0 = a.e0 * s,
+      .e1 = a.e1 * s,
+      .e2 = a.e2 * s,
   };
 }
 
-
 float dot(const Vec3 &a, const Vec3 &b) {
-  return a.x * b.x + a.y * b.y + a.z * b.z;
+  return a.e0 * b.e0 + a.e1 * b.e1 + a.e2 * b.e2;
 }
 
 Vec3 normalize(const Vec3 &v) {
   float magnitude = std::sqrt(dot(v, v));
   Vec3 r{
-      .x = v.x / magnitude,
-      .y = v.y / magnitude,
-      .z = v.z / magnitude,
+      .e0 = v.e0 / magnitude,
+      .e1 = v.e1 / magnitude,
+      .e2 = v.e2 / magnitude,
   };
 
   return r;
@@ -43,8 +42,8 @@ Vec3 normalize(const Vec3 &v) {
 
 Vec3 cross(const Vec3 &a, const Vec3 &b) {
   return Vec3{
-      .x = a.y * b.z - a.z * b.y,
-      .y = a.z * b.x - a.x * b.z,
-      .z = a.x * b.y - a.y * b.x,
+      .e0 = a.e1 * b.e2 - a.e2 * b.e1,
+      .e1 = a.e2 * b.e0 - a.e0 * b.e2,
+      .e2 = a.e0 * b.e1 - a.e1 * b.e0,
   };
 }

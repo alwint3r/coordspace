@@ -1,13 +1,13 @@
 # CoordSpace
 
-CoordSpace is a small C++23 library for experimenting with vector/matrix math and
+CoordSpace is a small C++20 library for experimenting with vector/matrix math and
 basic coordinate-space transforms. The repo also ships with a sample
 `coordspace_example` executable that demonstrates the library in action.
 
 ## Requirements
 - cmake 3.20+
 - Ninja
-- A C++23-capable compiler (e.g., clang++ 17+ or g++ 13+)
+- A C++20-capable compiler (e.g., clang++ 16+ or g++ 12+)
 
 ## Quick Start
 - Build everything: `./build.sh`
@@ -33,6 +33,6 @@ basic coordinate-space transforms. The repo also ships with a sample
 - Additional demos can be dropped into `examples/` and wired up in
   `CMakeLists.txt` (there is an `COORDSPACE_BUILD_EXAMPLES` option if you want to
   disable them).
-- Backporting to C++17 requires removing newer language/library features:
-  `std::println`/`<print>`, the `<format>` formatters, `<version>`, concepts
-  (`std::integral auto`), and designated initializers (e.g., `.x = ...`).
+- Backporting to C++17 requires removing C++20 language/library features:
+  `<format>` formatters, `<version>`, concepts (`std::integral auto`), and
+  designated initializers (e.g., `.x = ...`).
